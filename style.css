@@ -1,0 +1,58 @@
+/* --- Gaya Dasar --- */
+body {
+    background-color: #1a1a2e; /* Latar belakang gelap */
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+/* --- Perbaikan Utama: Input Group --- */
+.form-group-row {
+    display: flex; /* Menggunakan Flexbox untuk mensejajarkan kolom */
+    gap: 20px; /* Jarak antar kolom */
+    margin-bottom: 20px;
+}
+
+.form-column {
+    /* Menggunakan flex-grow: 1 agar kolom menyesuaikan lebar */
+    flex-grow: 1; 
+    display: flex; /* Flexbox pada kolom untuk menata label dan input */
+    flex-direction: column;
+}
+
+/* Kolom Nilai dibuat lebih kecil */
+.nilai-column {
+    flex-grow: 0.2; /* Dibuat lebih ramping dari kolom lainnya */
+    max-width: 100px; /* Batasan lebar untuk kolom nilai */
+}
+
+/* --- Gaya Elemen Input --- */
+.siakad-input {
+    /* Properti Kunci untuk Kesejajaran */
+    padding: 12px 15px; /* Padding vertikal dan horizontal */
+    height: 48px; /* Tinggi input yang DITENTUKAN SECARA EKSPLISIT */
+    box-sizing: border-box; /* Agar padding tidak menambah total height */
+    
+    /* Gaya Visual */
+    background-color: #2b2b45; /* Warna latar input */
+    border: 1px solid #4a4a6e;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.siakad-input::placeholder {
+    color: #999999;
+}
+
+/* --- Gaya Tombol --- */
+.siakad-button {
+    background-color: #5d54a4; /* Warna tombol ungu */
+    color: white;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    width: 100%; /* Lebar penuh */
+    margin-top: 10px;
+}

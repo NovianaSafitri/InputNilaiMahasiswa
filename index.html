@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Akademik | Input Nilai Dosen</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS Kustom (Portal Akademik Dark Mode) */
+        :root {
+            --bg-main: #111827; /* Very Dark Background */
+            --bg-card: #1F2937; /* Dark Card Color */
+            --sidebar-color: #1F2937;
+            --accent-color: #4F46E5; /* Indigo */
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-main);
+            color: #E5E7EB; 
+        }
+        .container-app { display: flex; min-height: 100vh; }
+        
+        /* Card Style */
+        .card-portal {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s;
+        }
+        
+        /* Input dan Tombol */
+        /* === PERBAIKAN CSS MUTLAK DI SINI === */
+        input[type="text"], select {
+            /* Pastikan elemen mengikuti model box yang konsisten */
+            box-sizing: border-box; 
+            
+            /* Menggunakan tinggi yang lebih moderat, antara 44px (h-11) hingga 48px */
+            height: 44px; 
+            
+            /* Atur padding yang seragam untuk semua input */
+            padding: 8px 16px; 
+            
+            line-height: 1.5; /* Penting untuk keseimbangan teks vertikal */
+
+            background-color: #374151; 
+            color: #D1D5DB;
+            border: 1px solid #4B5563;
+            border-radius: 6px;
+            transition: border-color 0.3s;
+        }
+        /* Mengatasi kemungkinan border/shadow tambahan yang membuat kolom nilai melebihi ukuran */
+        #inputNilai {
+             /* Hapus border putih yang muncul pada gambar terakhir */
+             border: 1px solid #4B5563 !important; 
+        }
+        /* ==================================== */
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.4);
+        }
+        
+        /* Sidebar Navigation */
+        #sidebar a {
+            transition: background-color 0.3s, color 0.3s;
+            border-radius: 8px;
+        }
+        #sidebar a:hover {
+            background-color: #374151;
+        }
+        #sidebar a.active {
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Gradient Button Style */
+        .btn-portal {
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .btn-portal:hover:not(:disabled) {
+            background-color: #4338CA;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        .btn-portal:disabled {
+            background-color: #6B7280;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid #E5E7EB;
+            border-top: 3px solid #4F46E5;
+            border-radius: 50%;
+            width: 1rem;
+            height: 1rem;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body onload="lucide.createIcons()">
+    <div class="container-app">
+        <aside id="sidebar" class="w-64 bg-sidebar-color p-4 space-y-4 flex-shrink-0" style="background-color: var(--sidebar-color);">
+            <div class="text-center py-4 border-b border-gray-700">
+                <span class="text-2xl font-extrabold text-white">SI<span class="text-indigo-400">AKAD</span></span>
+                <p class="text-xs text-gray-400">Admin Dosen</p>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" onclick="showPage('dashboard')" id="nav-dashboard" class="flex items-center space-x-3 p-3 text-gray-300 hover:text-white active">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard Utama</span>
+                </a>
+                <a href="#" onclick="showPage('input_nilai')" id="nav-input_nilai" class="flex items-center space-x-3 p-3 text-gray-300 hover:text-white">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    <span>Input Nilai Mata Kuliah</span>
+                </a>
+                <a href="#" onclick="showPage('kelola_mhs')" id="nav-kelola_mhs" class="flex items-center space-x-3 p-3 text-gray-300 hover:text-white">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Kelola Data Mahasiswa</span>
+                </a>
+            </nav>
+            
+            <div class="pt-8 border-t border-gray-700">
+                <p class="text-xs text-gray-500">© 2025 SISTER KEMDIKBUD</p>
+            </div>
+        </aside>
+
+        <main class="flex-grow p-8 space-y-8">
+            <h1 class="text-3xl font-bold tracking-tight text-white" id="pageTitle">Dashboard Utama</h1>
+
+            <div id="content_dashboard" class="page-content">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-6 card-portal">
+                        <i data-lucide="file-text" class="w-8 h-8 text-indigo-400 mb-3"></i>
+                        <p class="text-sm text-gray-400">Total Data Nilai</p>
+                        <p id="statTotalNilai" class="text-4xl font-extrabold text-white mt-1">0</p>
+                    </div>
+                    <div class="p-6 card-portal">
+                        <i data-lucide="trending-up" class="w-8 h-8 text-green-400 mb-3"></i>
+                        <p class="text-sm text-gray-400">Rata-rata GPA (Semua Data)</p>
+                        <p id="statGPA" class="text-4xl font-extrabold text-white mt-1">0.00</p>
+                    </div>
+                    <div class="p-6 card-portal">
+                        <i data-lucide="users-round" class="w-8 h-8 text-yellow-400 mb-3"></i>
+                        <p class="text-sm text-gray-400">Mahasiswa Terdaftar</p>
+                        <p id="statTotalMHS" class="text-4xl font-extrabold text-white mt-1">0</p>
+                    </div>
+                </div>
+
+                <div class="card-portal p-6 mt-8">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-gray-700 pb-2">Nilai Per Mata Kuliah</h3>
+                    <div id="nilaiPerMK" class="space-y-4">
+                        <p class="text-gray-500">Memuat ringkasan mata kuliah...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content_input_nilai" class="page-content hidden">
+                <section class="card-portal p-6 mb-8">
+                    <h2 class="text-2xl font-semibold mb-6 border-b border-gray-600 pb-3 text-gray-200">Input Data Nilai</h2>
+                    
+                    <form id="nilaiForm" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                        <div class="form-group md:col-span-1">
+                            <label for="inputNim" class="block text-sm font-medium text-gray-400 mb-1">NIM</label>
+                            <input type="text" id="inputNim" required placeholder="Cth: 19001" 
+                                class="w-full"> 
+                        </div>
+                        
+                        <div class="form-group md:col-span-2">
+                            <label for="inputMataKuliah" class="block text-sm font-medium text-gray-400 mb-1">Mata Kuliah</label>
+                            <input type="text" id="inputMataKuliah" required placeholder="Cth: Pemrograman Web Lanjut" 
+                                class="w-full">
+                        </div>
+                        
+                        <div class="form-group md:col-span-1">
+                            <label for="inputNilai" class="block text-sm font-medium text-gray-400 mb-1">Nilai (A-E)</label>
+                            <input type="text" id="inputNilai" required maxlength="1" placeholder="A" 
+                                class="w-full uppercase text-center font-bold text-xl">
+                            <div id="nilai-error" class="error-message text-pink-400 text-xs mt-1 h-3"></div>
+                        </div>
+                        
+                        <div class="form-group md:col-span-4 mt-4">
+                            <button type="submit" id="submitButton" class="btn-portal w-full text-white font-bold py-3 px-4 shadow-lg flex items-center justify-center">
+                                <span id="buttonText">Simpan Nilai Ke Database</span>
+                                <div id="buttonSpinner" class="loader ml-2 hidden"></div>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+                
+                <section class="card-portal overflow-x-auto p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-200">Daftar Nilai Lengkap</h3>
+                    <div class="flex justify-end mb-4">
+                        <input type="text" id="searchInput" placeholder="Cari NIM/Mata Kuliah..." 
+                            class="w-full sm:w-1/3" style="border: 1px solid #4B5563;">
+                    </div>
+                    <table class="min-w-full divide-y divide-gray-700">
+                        <thead class="bg-gray-700 text-gray-300">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">NIM</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Mata Kuliah</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Nilai</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable" class="divide-y divide-gray-700 text-gray-300">
+                            <tr><td colspan="4" class="p-4 text-center text-gray-500">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                    <div id="emptyState" class="p-4 text-center text-gray-500 hidden">Belum ada data nilai yang tersimpan.</div>
+                </section>
+            </div>
+
+            <div id="content_kelola_mhs" class="page-content hidden">
+                <section class="card-portal p-6 mb-8">
+                    <h2 class="text-2xl font-semibold mb-6 border-b border-gray-600 pb-3 text-gray-200">Kelola Data Mahasiswa</h2>
+                    <form id="mhsForm" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                        <div class="form-group md:col-span-1">
+                            <label for="mhsNim" class="block text-sm font-medium text-gray-400 mb-1">NIM</label>
+                            <input type="text" id="mhsNim" required placeholder="NIM Unik" class="w-full">
+                        </div>
+                        
+                        <div class="form-group md:col-span-2">
+                            <label for="mhsNama" class="block text-sm font-medium text-gray-400 mb-1">Nama Mahasiswa</label>
+                            <input type="text" id="mhsNama" required placeholder="Nama Lengkap" class="w-full">
+                        </div>
+                        
+                        <div class="form-group md:col-span-1">
+                            <label for="mhsProdi" class="block text-sm font-medium text-gray-400 mb-1">Prodi</label>
+                            <input type="text" id="mhsProdi" required placeholder="Cth: Sistem Informasi" class="w-full">
+                        </div>
+                        
+                        <div class="form-group md:col-span-4 mt-4">
+                            <button type="submit" id="submitMHSButton" class="btn-portal w-full text-white font-bold py-3 px-4 shadow-lg flex items-center justify-center">
+                                <span id="buttonMHSText">Tambah Mahasiswa Baru</span>
+                                <div id="buttonMHSSpinner" class="loader ml-2 hidden"></div>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+                
+                <section class="card-portal overflow-x-auto p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-200">Daftar Mahasiswa Terdaftar</h3>
+                    <table class="min-w-full divide-y divide-gray-700">
+                        <thead class="bg-gray-700 text-gray-300">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">NIM</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Nama</th>
+                                <th class="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Prodi</th>
+                                <th class="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mhsTable" class="divide-y divide-gray-700 text-gray-300">
+                            <tr><td colspan="4" class="p-4 text-center text-gray-500">Memuat data mahasiswa...</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        // ===================================================
+        // FIREBASE CONFIGURATION (WAJIB DIISI)
+        // ===================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, setDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+        // GANTI DENGAN KONFIGURASI UNIK DARI KONSOL FIREBASE ANDA
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY_HERE", 
+            authDomain: "YOUR_AUTH_DOMAIN_HERE",
+            projectId: "inputdatamahasiswa-8316", 
+            storageBucket: "YOUR_STORAGE_BUCKET_HERE", 
+            messagingSenderId: "YOUR_SENDER_ID_HERE", 
+            appId: "YOUR_APP_ID_HERE" 
+        };
+
+        // Pastikan Anda mengisi detail konfigurasi di atas!
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const NAMA_KOLEKSI_NILAI = "nilai_dosen";
+        const NAMA_KOLEKSI_MHS = "data_mahasiswa";
+        
+        // Membuat variabel global untuk diakses di luar module
+        window.deleteNilai = deleteNilai;
+        window.promptUpdate = promptUpdate;
+        window.deleteMahasiswa = deleteMahasiswa;
+        window.showPage = showPage; // Untuk navigasi
+
+        // ===================================================
+        // UTILITIES & GLOBAL STATE
+        // ===================================================
+        const VALID_GRADES = ['A', 'B', 'C', 'D', 'E'];
+        const dataTable = document.getElementById('dataTable');
+        const mhsTable = document.getElementById('mhsTable');
+        const inputNilai = document.getElementById('inputNilai');
+        const nilaiError = document.getElementById('nilai-error');
+        const submitButton = document.getElementById('submitButton');
+        const buttonText = document.getElementById('buttonText');
+        const buttonSpinner = document.getElementById('buttonSpinner');
+        const searchInput = document.getElementById('searchInput');
+        const emptyState = document.getElementById('emptyState');
+        
+        let allNilaiData = []; // Cache data Nilai
+        let allMahasiswaData = []; // Cache data Mahasiswa
+
+        function showLoading(buttonId, isLoading) {
+            const button = document.getElementById(buttonId);
+            const textSpan = document.getElementById(buttonId.replace('Button', 'Text'));
+            const spinnerDiv = document.getElementById(buttonId.replace('Button', 'Spinner'));
+
+            if (!button || !textSpan || !spinnerDiv) return;
+
+            button.disabled = isLoading;
+            textSpan.textContent = isLoading ? 'Memproses...' : (buttonId === 'submitButton' ? 'Simpan Nilai Ke Database' : 'Tambah Mahasiswa Baru');
+            spinnerDiv.classList.toggle('hidden', !isLoading);
+        }
+
+        // Fungsi Navigasi Halaman
+        let activePage = 'dashboard';
+        function showPage(page) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`content_${page}`).classList.remove('hidden');
+            
+            document.querySelectorAll('#sidebar a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`nav-${page}`).classList.add('active');
+
+            // Update Judul
+            const titleMap = {
+                'dashboard': 'Dashboard Utama',
+                'input_nilai': 'Input Nilai Mata Kuliah',
+                'kelola_mhs': 'Kelola Data Mahasiswa'
+            };
+            document.getElementById('pageTitle').textContent = titleMap[page];
+            activePage = page;
+
+            // Muat data saat halaman dibuka
+            if (page === 'dashboard') { loadDashboardData(); }
+            if (page === 'input_nilai') { tampilkanNilai(); }
+            if (page === 'kelola_mhs') { tampilkanMahasiswa(); }
+            lucide.createIcons();
+        }
+
+        function getGradeClass(nilai) {
+            switch(nilai) {
+                case 'A': return 'bg-green-600';
+                case 'B': return 'bg-blue-600';
+                case 'C': return 'bg-yellow-500';
+                case 'D': return 'bg-orange-500';
+                case 'E': return 'bg-red-600';
+                default: return 'bg-gray-500';
+            }
+        }
+        
+        function getGPAValue(nilai) {
+            switch(nilai) {
+                case 'A': return 4.0;
+                case 'B': return 3.0;
+                case 'C': return 2.0;
+                case 'D': return 1.0;
+                case 'E': return 0.0;
+                default: return 0.0;
+            }
+        }
+
+        // ===================================================
+        // DASHBOARD SUMMARY & ANALYSIS
+        // ===================================================
+        async function loadDashboardData() {
+            try {
+                // Ambil Data Nilai
+                const nilaiSnapshot = await getDocs(collection(db, NAMA_KOLEKSI_NILAI));
+                const allNilai = nilaiSnapshot.docs.map(doc => doc.data());
+                
+                // Hitung Rata-rata
+                const totalNilai = allNilai.length;
+                const totalGPA = allNilai.reduce((sum, item) => sum + getGPAValue(item.nilai), 0);
+                const averageGPA = totalNilai > 0 ? (totalGPA / totalNilai).toFixed(2) : '0.00';
+                
+                // Ambil Data Mahasiswa
+                const mhsSnapshot = await getDocs(collection(db, NAMA_KOLEKSI_MHS));
+                const totalMHS = mhsSnapshot.size;
+
+                // Update Statistik
+                document.getElementById('statTotalNilai').textContent = totalNilai;
+                document.getElementById('statTotalMHS').textContent = totalMHS;
+                document.getElementById('statGPA').textContent = averageGPA;
+
+                // Analisis Nilai Per Mata Kuliah
+                const mkMap = allNilai.reduce((acc, item) => {
+                    if (!acc[item.mataKuliah]) {
+                        acc[item.mataKuliah] = { count: 0, totalGpa: 0 };
+                    }
+                    acc[item.mataKuliah].count++;
+                    acc[item.mataKuliah].totalGpa += getGPAValue(item.nilai);
+                    return acc;
+                }, {});
+
+                const mkList = document.getElementById('nilaiPerMK');
+                mkList.innerHTML = '';
+
+                if (Object.keys(mkMap).length === 0) {
+                     mkList.innerHTML = '<p class="text-gray-500">Belum ada data nilai yang tercatat.</p>';
+                     return;
+                }
+
+                for (const mk in mkMap) {
+                    const avg = (mkMap[mk].totalGpa / mkMap[mk].count).toFixed(2);
+                    mkList.innerHTML += `
+                        <div class="p-4 bg-gray-700 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-lg">${mk}</p>
+                                <p class="text-sm text-gray-400">${mkMap[mk].count} data nilai</p>
+                            </div>
+                            <span class="text-2xl font-bold ${avg >= 3.0 ? 'text-green-400' : 'text-yellow-400'}">${avg}</span>
+                        </div>
+                    `;
+                }
+
+            } catch (error) {
+                console.error("Gagal memuat data dashboard: ", error);
+                // Menampilkan pesan error di dashboard
+                document.getElementById('statTotalNilai').textContent = 'ERR';
+            }
+        }
+
+
+        // ===================================================
+        // MODUL NILAI (CRUD)
+        // ===================================================
+        
+        // EVENT LISTENERS NILAI
+        inputNilai.addEventListener('input', function() {
+            const val = this.value.toUpperCase().trim().charAt(0);
+            this.value = val;
+            
+            if (val === '') {
+                nilaiError.textContent = '';
+            } else if (!VALID_GRADES.includes(val)) {
+                nilaiError.textContent = 'Hanya A, B, C, D, atau E.';
+            } else {
+                nilaiError.textContent = '';
+            }
+        });
+        
+        document.getElementById('nilaiForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const nim = document.getElementById('inputNim').value.trim();
+            const mataKuliah = document.getElementById('inputMataKuliah').value.trim(); 
+            const nilai = document.getElementById('inputNilai').value.toUpperCase().trim().charAt(0);
+            
+            if (!VALID_GRADES.includes(nilai) || nim === '' || mataKuliah === '') {
+                alert("Harap isi semua kolom dengan benar (Nilai harus A-E).");
+                return;
+            }
+            
+            simpanNilai(nim, mataKuliah, nilai);
+            this.reset(); 
+            nilaiError.textContent = '';
+        });
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const filteredData = allNilaiData.filter(item => 
+                item.nim.toLowerCase().includes(query) || 
+                item.mataKuliah.toLowerCase().includes(query)
+            );
+            renderNilaiTable(filteredData);
+        });
+        
+        // CRUD IMPLEMENTATION NILAI
+        async function simpanNilai(nim, mataKuliah, nilai) {
+            showLoading('submitButton', true);
+            try {
+                await addDoc(collection(db, NAMA_KOLEKSI_NILAI), {
+                    nim: nim,
+                    mataKuliah: mataKuliah,
+                    nilai: nilai,
+                    timestamp: new Date() 
+                });
+                alert("Data nilai berhasil disimpan!");
+                await tampilkanNilai(); 
+            } catch (e) {
+                console.error("Error saat menambahkan dokumen nilai: ", e);
+                alert("Gagal menyimpan data nilai. Cek console!");
+            } finally {
+                showLoading('submitButton', false);
+            }
+        }
+
+        async function tampilkanNilai() {
+            dataTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500 bg-gray-700">Memuat data...</td></tr>`;
+            
+            try {
+                const snapshot = await getDocs(query(collection(db, NAMA_KOLEKSI_NILAI))); 
+                allNilaiData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                renderNilaiTable(allNilaiData);
+            } catch (error) {
+                console.error("Gagal mengambil data nilai: ", error);
+                dataTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center bg-red-800 text-white font-semibold">Error Koneksi Database. Cek F12 Console.</td></tr>`;
+            }
+        }
+
+        function renderNilaiTable(data) {
+            dataTable.innerHTML = '';
+            
+            if (data.length === 0) {
+                dataTable.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada data nilai yang tersimpan.</td></tr>';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            data.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-600 transition duration-150 ease-in-out';
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">${item.nim}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">${item.mataKuliah}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-center">
+                        <span class="inline-flex px-3 py-1 text-xs leading-5 rounded-full ${getGradeClass(item.nilai)} text-white">
+                            ${item.nilai}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-medium space-x-2">
+                        <button onclick="promptUpdate('${item.id}', '${item.nim}', '${item.mataKuliah}', '${item.nilai}')" 
+                                class="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-black text-xs rounded-md shadow-md transition duration-150">Edit</button>
+                        <button onclick="deleteNilai('${item.id}')" 
+                                class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-md shadow-md transition duration-150">Hapus</button>
+                    </td>
+                `;
+                dataTable.appendChild(tr);
+            });
+        }
+        
+        function promptUpdate(docId, nim, mataKuliah, currentNilai) {
+            const nilaiBaru = prompt(`Ubah nilai untuk ${mataKuliah} (NIM: ${nim}). Nilai saat ini: ${currentNilai}\nMasukkan Nilai Baru (A/B/C/D/E):`);
+            if (nilaiBaru === null) return;
+            const cleanNilai = nilaiBaru.trim().toUpperCase().charAt(0);
+            if (!VALID_GRADES.includes(cleanNilai)) {
+                alert("Nilai tidak valid. Harap masukkan A, B, C, D, atau E.");
+                return;
+            }
+            updateNilai(docId, cleanNilai); 
+        }
+
+        async function updateNilai(docId, nilaiBaru) {
+            showLoading('submitButton', true);
+            try {
+                await updateDoc(doc(db, NAMA_KOLEKSI_NILAI, docId), {
+                    nilai: nilaiBaru,
+                    updatedAt: new Date() 
+                });
+                alert(`Nilai berhasil diperbarui menjadi ${nilaiBaru}!`);
+                await tampilkanNilai(); 
+            } catch (e) {
+                console.error("Error memperbarui dokumen nilai: ", e);
+            } finally {
+                showLoading('submitButton', false);
+            }
+        }
+        
+        async function deleteNilai(docId) {
+            if (confirm("KONFIRMASI PENGHAPUSAN\nAnda yakin ingin menghapus data nilai ini?")) {
+                showLoading('submitButton', true);
+                try {
+                    await deleteDoc(doc(db, NAMA_KOLEKSI_NILAI, docId));
+                    alert("Data nilai berhasil dihapus!");
+                    await tampilkanNilai(); 
+                } catch (e) {
+                    console.error("Error menghapus dokumen nilai: ", e);
+                    alert("Gagal menghapus data nilai.");
+                } finally {
+                    showLoading('submitButton', false);
+                }
+            }
+        }
+
+        // ===================================================
+        // MODUL DATA MAHASISWA (CRUD)
+        // ===================================================
+
+        // EVENT LISTENER MHS
+        document.getElementById('mhsForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const nim = document.getElementById('mhsNim').value.trim();
+            const nama = document.getElementById('mhsNama').value.trim(); 
+            const prodi = document.getElementById('mhsProdi').value.trim();
+            
+            if (nim === '' || nama === '' || prodi === '') {
+                alert("Harap isi semua kolom.");
+                return;
+            }
+            
+            simpanMahasiswa(nim, nama, prodi);
+            this.reset(); 
+        });
+
+        // CRUD IMPLEMENTATION MHS
+        async function simpanMahasiswa(nim, nama, prodi) {
+            showLoading('submitMHSButton', true);
+            try {
+                // Gunakan setDoc untuk memastikan NIM unik menjadi ID dokumen
+                await setDoc(doc(db, NAMA_KOLEKSI_MHS, nim), {
+                    nim: nim,
+                    nama: nama,
+                    prodi: prodi,
+                    timestamp: new Date() 
+                });
+                alert(`Mahasiswa ${nama} berhasil ditambahkan!`);
+                await tampilkanMahasiswa(); 
+            } catch (e) {
+                console.error("Error saat menambahkan data mahasiswa: ", e);
+                alert("Gagal menyimpan data mahasiswa. Cek console!");
+            } finally {
+                showLoading('submitMHSButton', false);
+            }
+        }
+        
+        async function tampilkanMahasiswa() {
+            mhsTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500 bg-gray-700">Memuat data...</td></tr>`;
+            
+            try {
+                const snapshot = await getDocs(query(collection(db, NAMA_KOLEKSI_MHS))); 
+                allMahasiswaData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                renderMahasiswaTable(allMahasiswaData);
+            } catch (error) {
+                console.error("Gagal mengambil data mahasiswa: ", error);
+                mhsTable.innerHTML = `<tr><td colspan="4" class="p-4 text-center bg-red-800 text-white font-semibold">Error Koneksi Database.</td></tr>`;
+            }
+        }
+        
+        function renderMahasiswaTable(data) {
+            mhsTable.innerHTML = '';
+            
+            if (data.length === 0) {
+                mhsTable.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada data mahasiswa terdaftar.</td></tr>';
+                return;
+            }
+
+            data.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-600 transition duration-150 ease-in-out';
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">${item.nim}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">${item.nama}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">${item.prodi}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-medium">
+                        <button onclick="deleteMahasiswa('${item.id}')" 
+                                class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-md shadow-md transition duration-150">Hapus</button>
+                    </td>
+                `;
+                mhsTable.appendChild(tr);
+            });
+        }
+        
+        async function deleteMahasiswa(docId) {
+            if (confirm("KONFIRMASI PENGHAPUSAN\nAnda yakin ingin menghapus data mahasiswa ini? Penghapusan ini tidak menghapus data nilai terkait.")) {
+                showLoading('submitMHSButton', true);
+                try {
+                    await deleteDoc(doc(db, NAMA_KOLEKSI_MHS, docId));
+                    alert("Data mahasiswa berhasil dihapus!");
+                    await tampilkanMahasiswa(); 
+                } catch (e) {
+                    console.error("Error menghapus dokumen mahasiswa: ", e);
+                    alert("Gagal menghapus data mahasiswa.");
+                } finally {
+                    showLoading('submitMHSButton', false);
+                }
+            }
+        }
+
+
+        // ===================================================
+        // STARTUP
+        // ===================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('dashboard'); // Tampilkan Dashboard saat pertama kali dimuat
+        });
+    </script>
+</body>
+</html>
